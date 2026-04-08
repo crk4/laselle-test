@@ -3,6 +3,7 @@ import re
 import time
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, field_validator
@@ -211,6 +212,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    errors = []
+    for err in exc.errors():
+        field = err["loc"][-1] if err.get("loc") else "unknown"
+        errors.append(f"{field}: {err['msg']}")
+    return JSONResponse(
+        status_code=400,
+        content={"detail": "; ".join(errors)},
+    )
 
 
 @app.middleware("http")

@@ -38,7 +38,16 @@ function makeRequest(path, options = {}) {
           let errorMessage = data;
           try {
             const errorData = JSON.parse(data);
-            errorMessage = errorData.error || errorData.detail || errorData.message || data;
+            if (Array.isArray(errorData.detail)) {
+              errorMessage = errorData.detail
+                .map(e => {
+                  const field = e.loc && e.loc[e.loc.length - 1];
+                  return field ? `${field}: ${e.msg}` : e.msg;
+                })
+                .join('; ');
+            } else {
+              errorMessage = errorData.error || errorData.detail || errorData.message || data;
+            }
           } catch (e) {
             // Keep original error message if not JSON
           }
