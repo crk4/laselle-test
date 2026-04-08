@@ -138,6 +138,8 @@ class DataStore:
 
     def create_user(self, name: str, email: str, role: str) -> User:
         with self._lock:
+            if any(u.email.lower() == email.lower() for u in self._users):
+                raise ValueError(f"A user with email '{email}' already exists")
             max_id = max((u.id for u in self._users), default=0)
             user = User(id=max_id + 1, name=name, email=email, role=role)
             self._users.append(user)
@@ -147,6 +149,13 @@ class DataStore:
         with self._lock:
             if not any(u.id == user_id for u in self._users):
                 raise ValueError(f"User with id {user_id} does not exist")
+            if any(
+                t.title.lower() == title.lower() and t.userId == user_id
+                for t in self._tasks
+            ):
+                raise ValueError(
+                    f"A task with title '{title}' already exists for this user"
+                )
             max_id = max((t.id for t in self._tasks), default=0)
             task = Task(id=max_id + 1, title=title, status=status, userId=user_id)
             self._tasks.append(task)
@@ -255,6 +264,8 @@ async def get_user_by_id(user_id: int) -> User:
 async def create_user(body: CreateUserRequest) -> User:
     try:
         return store.create_user(name=body.name, email=body.email, role=body.role)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 

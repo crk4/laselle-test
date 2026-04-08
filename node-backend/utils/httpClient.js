@@ -38,7 +38,7 @@ function makeRequest(path, options = {}) {
           let errorMessage = data;
           try {
             const errorData = JSON.parse(data);
-            errorMessage = errorData.error || errorData.message || data;
+            errorMessage = errorData.error || errorData.detail || errorData.message || data;
           } catch (e) {
             // Keep original error message if not JSON
           }
