@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './CreateUserForm.css'
 
 const INITIAL_FORM = { name: '', email: '', role: '' }
@@ -8,6 +8,12 @@ function CreateUserForm({ onUserCreated }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(null)
+
+  useEffect(() => {
+    if (!success) return
+    const timer = setTimeout(() => setSuccess(null), 3000)
+    return () => clearTimeout(timer)
+  }, [success])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })

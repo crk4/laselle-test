@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './CreateTaskForm.css'
 
 const INITIAL_FORM = { title: '', status: 'pending', userId: '' }
@@ -8,6 +8,12 @@ function CreateTaskForm({ users, onTaskCreated }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(null)
+
+  useEffect(() => {
+    if (!success) return
+    const timer = setTimeout(() => setSuccess(null), 3000)
+    return () => clearTimeout(timer)
+  }, [success])
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
